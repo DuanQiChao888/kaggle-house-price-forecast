@@ -1,0 +1,59 @@
+{
+  "unit": "Neighborhood",
+  "seed": 42,
+  "note": "Fixed out-of-fold predictions. These ranges describe sensitivity to the mix of neighborhoods.",
+  "market": {
+    "before": "adaptive",
+    "after": "market",
+    "seeds": [
+      1907,
+      5171,
+      8893
+    ],
+    "rows": 1460,
+    "groups": 25,
+    "draws": 20000,
+    "rmse_change": -0.0005767879366588291,
+    "change_quantiles_025_500_975": [
+      -0.0009632697858040828,
+      -0.0005767738909825335,
+      -6.46934181790622e-05
+    ]
+  },
+  "weighted": {
+    "before": "market",
+    "after": "weighted",
+    "seeds": [
+      2129,
+      7867,
+      9199
+    ],
+    "rows": 1460,
+    "groups": 25,
+    "draws": 20000,
+    "rmse_change": -0.0004684261845987747,
+    "change_quantiles_025_500_975": [
+      -0.0008857235866786842,
+      -0.00045904877935844246,
+      -7.801044059186482e-05
+    ]
+  },
+  "context": {
+    "before": "market",
+    "after": "context",
+    "seeds": [
+      3931,
+      6569,
+      9497
+    ],
+    "rows": 1460,
+    "groups": 25,
+    "draws": 20000,
+    "rmse_change": -0.00022753789285098747,
+    "change_quantiles_025_500_975": [
+      -0.00047886639565013873,
+      -0.00022339049979338416,
+      2.515557912539298e-05
+    ]
+  }
+}

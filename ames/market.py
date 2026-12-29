@@ -7,10 +7,14 @@ Only the first n rows have a price. The trailing rows are queries.
 import numpy as np
 import pandas as pd
 
+from .context import housing_kernel
 from .estimators import WEIGHTS, adapt_mix, predict_log
 from .features import exceptional
 from .kernels import _robust_predict, design_frame, extra, geo_kernel, noise, prior
 from .locations import locations
+from .weighting import sale_parameters
+
+VARIANTS = ("context", "prior_only", "weights_only", "weighted")
 
 
 def time_kernel(d, n):
@@ -104,7 +108,7 @@ def comparable_prices(d, y, mean):
     return mean[n:] + robust @ residual, support
 
 
-def estimate(d, y):
+def _estimates(d, y, variants):
     """Return the time-aware estimate and the comparable-sales adjustment."""
     d = extra(d)
     n = len(y)
@@ -125,15 +129,35 @@ def estimate(d, y):
     sigma = 0.09 + 0.85 * (noise(d.iloc[:n]) - 0.09)
     price = _robust_predict(covariance, y - mean[:n], mean[n:], sigma, 1.85)
     peer, confidence = comparable_prices(d, y, mean)
-    return price, peer, confidence
+    others = {}
+    if "context" in variants:
+        others["context"] = _robust_predict(
+            covariance + housing_kernel(d, n), y - mean[:n], mean[n:], sigma, 1.85
+        )
+    if any(key in variants for key in ("prior_only", "weights_only", "weighted")):
+        shift, sd = sale_parameters(d)
+        for key in ("prior_only", "weights_only", "weighted"):
+            if key not in variants:
+                continue
+            location = mean if key == "weights_only" else mean + shift
+            std, delta = (sigma, 1.85) if key == "prior_only" else (sd[:n], 1.5)
+            others[key] = _robust_predict(covariance, y - location[:n], location[n:], std, delta)
+    return price, peer, confidence, others
 
 
-def market_predictions(x, y, q, seed, lookup):
+def estimate(d, y):
+    """Return the Market estimate, comparable sales and the corresponding support."""
+    return _estimates(d, y, ())[:3]
+
+
+def market_predictions(x, y, q, seed, lookup, variants=()):
     """Compute a time-aware forecast and a comparable-sales adjustment.
 
     Low-condition properties (OverallCond <= 4) keep the adaptive estimate
     before adding comparables. Large partial sales retain the original fallback.
     """
+    if not set(variants).issubset(VARIANTS):
+        raise ValueError("Unknown market variant")
     if lookup is None:
         raise ValueError("Market estimates require coordinates")
     frame = predict_log(x, y, q, seed, lookup)
@@ -141,6 +165,7 @@ def market_predictions(x, y, q, seed, lookup):
     without_time = baseline.copy()
     with_time = baseline.copy()
     full = baseline.copy()
+    adjusted = {name: baseline.copy() for name in variants}
     unguarded = baseline.copy()
     weights = np.zeros(len(q))
     keep = ~exceptional(x)
@@ -150,12 +175,18 @@ def market_predictions(x, y, q, seed, lookup):
         combined = pd.concat([x[keep], regular], ignore_index=True)
         d = design_frame(combined)
         d[["Longitude", "Latitude"]] = locations(combined, lookup)
-        price, peer, support = estimate(d, np.asarray(y)[keep])
+        price, peer, support, alternatives = _estimates(d, np.asarray(y)[keep], variants)
         base = frame.loc[select].reset_index(drop=True)
         mix = WEIGHTS["spatial"]
-        structural = (mix["local"] + mix["district"]) * price
-        structural += mix["boost"] * base.boost.to_numpy() + mix["svr"] * base.svr.to_numpy()
-        time = adapt_mix(regular, base.assign(local=price, district=price, ensemble=structural))
+
+        def combine(kernel):
+            structural = (mix["local"] + mix["district"]) * kernel
+            structural += mix["boost"] * base.boost.to_numpy() + mix["svr"] * base.svr.to_numpy()
+            return adapt_mix(
+                regular, base.assign(local=kernel, district=kernel, ensemble=structural)
+            )
+
+        time = combine(price)
         weight = 0.12 * support
         weights[select] = weight
         unguarded[select] = time + weight * (peer - time)
@@ -163,6 +194,11 @@ def market_predictions(x, y, q, seed, lookup):
         without_time[select] += weight * (peer - baseline[select])
         with_time[select] = time
         full[select] = time + weight * (peer - time)
+        for key, estimate_log in alternatives.items():
+            local = np.where(
+                regular.OverallCond.to_numpy() <= 4, baseline[select], combine(estimate_log)
+            )
+            adjusted[key][select] = local + weight * (peer - local)
     result = pd.DataFrame(
         {
             "adaptive": baseline,
@@ -173,6 +209,8 @@ def market_predictions(x, y, q, seed, lookup):
             "peer_weight": weights,
         }
     )
+    for key, values in adjusted.items():
+        result[key] = values
     if not np.isfinite(result.to_numpy()).all():
         raise ValueError("Non-finite price or comparable weight")
     return result

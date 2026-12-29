@@ -25,14 +25,18 @@ def read(name):
 
 
 def main():
-    reports = [read(f"kaggle{k}.json") for k in ("_v1", "_hedonic", "_spatial", "_adaptive", "")]
+    reports = [
+        read(f"kaggle{k}.json")
+        for k in ("_v1", "_hedonic", "_spatial", "_adaptive", "_market", "_context", "")
+    ]
     score = np.array([float(r["submission"]["public_score"]) for r in reports])
-    rank = [r["leaderboard"]["official_rank"] for r in reports]
+    best = int(np.argmin(score))
+    rank = [r["leaderboard"].get("official_rank") for r in reports]
     data = pd.read_csv(ROOT / "market_oof.csv", dtype={"run": str})
-    check = read("market_validation.json")["protocols"]["fresh"]
-    oof = data[data.run.isin(check["runs"])].groupby("Id")[["log_target", "market"]].mean()
+    check = read("market_validation.json")["protocols"]["weights"]
+    oof = data[data.run.isin(check["runs"])].groupby("Id")[["log_target", "weighted"]].mean()
     truth = np.exp(oof.log_target.to_numpy()) / 1000
-    est = np.exp(oof.market.to_numpy()) / 1000
+    est = np.exp(oof.weighted.to_numpy()) / 1000
     absolute = np.abs(est / truth - 1)
     plt.rcParams.update(
         {
@@ -48,36 +52,38 @@ def main():
             "axes.spines.bottom": False,
         }
     )
-    fig = plt.figure(figsize=(13.2, 5.85), facecolor="white")
+    fig = plt.figure(figsize=(14.8, 6.05), facecolor="white")
     fig.add_artist(
-        Line2D([0.508, 0.508], [0.105, 0.945], transform=fig.transFigure, lw=1, color=GRAY)
+        Line2D([0.535, 0.535], [0.105, 0.945], transform=fig.transFigure, lw=1, color=GRAY)
     )
     for pos, title, sub in [
         (0.046, "Kaggle public scores", "Log RMSE  /  lower is better"),
         (
-            0.564,
+            0.576,
             "Predicted vs. actual price",
-            f"{len(oof):,} held-out homes  /  Market, 3 × 5 folds  /  log scales",
+            f"{len(oof):,} held-out homes  /  Weighted, 3 × 5 folds  /  log scales",
         ),
     ]:
         fig.text(pos, 0.904, title, size=19, weight="bold")
         fig.text(pos, 0.852, sub, size=11.5, color=SUB)
-    ax = fig.add_axes([0.090, 0.214, 0.373, 0.548])
-    ax.set_ylim(0.1080, 0.12215)
-    ax.set_xlim(-0.28, 4.28)
+    ax = fig.add_axes([0.077, 0.214, 0.426, 0.548])
+    ax.set_ylim(0.1078, 0.12215)
+    ax.set_xlim(-0.31, 6.34)
     ax.set_axisbelow(True)
     ax.grid(axis="y", color=GRAY, lw=0.85)
     ax.set_yticks([0.110, 0.113, 0.116, 0.119, 0.122])
-    ax.tick_params(length=0, pad=8, labelsize=10.5)
-    ax.set_xticks(range(len(score)), ["v1", "Hedonic", "Spatial", "Adaptive", "Market"])
+    ax.tick_params(length=0, pad=8, labelsize=10)
+    ax.set_xticks(
+        range(len(score)), ["v1", "Hedonic", "Spatial", "Adaptive", "Market", "Context", "Weighted"]
+    )
     ax.plot(range(len(score)), score, color=BLUE, lw=2.5, zorder=2, solid_capstyle="round")
     for i, (value, r) in enumerate(zip(score, rank)):
-        color = TEAL if i == len(score) - 1 else INK
+        color = TEAL if i == best else INK
         ax.scatter(
             i,
             value,
-            s=148 if i == len(score) - 1 else 90,
-            color=TEAL if i == len(score) - 1 else BLUE,
+            s=148 if i == best else 90,
+            color=TEAL if i == best else BLUE,
             edgecolors="white",
             lw=2,
             zorder=4,
@@ -85,37 +91,37 @@ def main():
         ax.annotate(
             f"{value:.5f}",
             (i, value),
-            xytext=(24 if i == 1 else 0, 14),
+            xytext=(17 if i == 1 else 1, 14),
             textcoords="offset points",
             ha="center",
             color=color,
-            size=12,
+            size=10.8,
             weight="bold",
             bbox=dict(fc="white", edgecolor="none", pad=0.3),
         )
         ax.annotate(
-            f"#{r}",
+            f"#{r}" if r is not None else "trial",
             (i, value),
             xytext=(-11 if i == 0 else 0, -21),
             textcoords="offset points",
             ha="center",
             color=color,
-            weight="bold" if i == len(score) - 1 else "normal",
+            weight="bold" if i == best else "normal",
             size=11,
             bbox=dict(fc="white", edgecolor="none", pad=0.3),
         )
-    ax.get_xticklabels()[-1].set_color(TEAL)
-    ax.get_xticklabels()[-1].set_weight("bold")
+    ax.get_xticklabels()[best].set_color(TEAL)
+    ax.get_xticklabels()[best].set_weight("bold")
     fig.text(
         0.046,
         0.054,
-        f"{1 - score[-1] / score[0]:.2%} lower error",
+        f"{1 - score[best] / score[0]:.2%} lower error",
         size=12.5,
         weight="bold",
         color=TEAL,
     )
-    fig.text(0.202, 0.054, "Ranks when checked after submission", size=10.6, color=SUB)
-    ax = fig.add_axes([0.623, 0.238, 0.33, 0.54])
+    fig.text(0.202, 0.054, "Ranks shown for personal bests", size=10.6, color=SUB)
+    ax = fig.add_axes([0.632, 0.238, 0.327, 0.54])
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_axisbelow(True)
@@ -142,7 +148,7 @@ def main():
         bbox=dict(fc="white", edgecolor="none", pad=1),
     )
     fig.text(
-        0.564,
+        0.576,
         0.054,
         f"{np.median(absolute):.2%} median absolute percentage error",
         size=12.5,

@@ -10,18 +10,20 @@ from sklearn.model_selection import KFold
 from threadpoolctl import threadpool_limits
 
 from ames.locations import CACHE, read_lookup
-from ames.market import market_predictions
+from ames.market import VARIANTS, market_predictions
 from evaluate import PROTOCOLS, splits
 from kaggle_house_price_pred import DATA_DIR, load_data, log_rmse
 from train import parallel_map
 
 FRESH = (1907, 5171, 8893)
+CONFIRM = (3931, 6569, 9497)
+WEIGHT_CHECK = (2129, 7867, 9199)
 FORECAST = (2008, 2009, 2010)
-METHODS = ("adaptive", "peers_only", "time_only", "unguarded", "market")
+METHODS = ("adaptive", "peers_only", "time_only", "unguarded", "market", *VARIANTS)
 
 
 def jobs(train, cache, data_dir, short=False):
-    for seed in FRESH:
+    for seed in WEIGHT_CHECK + FRESH + CONFIRM:
         for i, (tr, va) in enumerate(KFold(5, shuffle=True, random_state=seed).split(train)):
             yield str(seed), i + 1, seed + i, tr, va, data_dir, cache
     for i, year in enumerate(FORECAST):
@@ -40,7 +42,9 @@ def worker(task):
     x = train[test.drop(columns="Id").columns]
     y = np.log(train.SalePrice.to_numpy())
     with threadpool_limits(limits=1):
-        p = market_predictions(x.iloc[tr], y[tr], x.iloc[va], seed, read_lookup(cache))
+        p = market_predictions(
+            x.iloc[tr], y[tr], x.iloc[va], seed, read_lookup(cache), variants=VARIANTS
+        )
     p.index = va
     p["fold"] = fold
     print(
@@ -49,6 +53,8 @@ def worker(task):
         len(va),
         round(log_rmse(y[va], p.adaptive), 7),
         round(log_rmse(y[va], p.market), 7),
+        round(log_rmse(y[va], p.context), 7),
+        round(log_rmse(y[va], p.weighted), 7),
         flush=True,
     )
     return label, p
@@ -71,7 +77,12 @@ def evaluate(data_dir, cache, n_jobs, short=False):
         f["Id"] = train.Id.loc[f.index]
         f["log_target"] = np.log(train.SalePrice.loc[f.index])
         runs[label] = f
-    keys = {"fresh": [str(x) for x in FRESH], "forward": ["forward"]}
+    keys = {
+        "fresh": [str(x) for x in FRESH],
+        "confirmation": [str(x) for x in CONFIRM],
+        "weights": [str(x) for x in WEIGHT_CHECK],
+        "forward": ["forward"],
+    }
     if not short:
         keys.update(PROTOCOLS)
     details = {

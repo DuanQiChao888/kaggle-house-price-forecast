@@ -1,4 +1,12 @@
 {
+  "random_value_control": {
+    "source": "training attributes with independent simulated log values only",
+    "seed": 42,
+    "rows": 1460,
+    "exact_recoveries": 1460,
+    "shuffled_log_rmse": 0.5672967902777083,
+    "linked_log_rmse": 0.0
+  },
   "train_features_for_test": {
     "queries": 1459,
     "reference": 1460,

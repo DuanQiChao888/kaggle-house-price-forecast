@@ -20,6 +20,7 @@ from kaggle_house_price_pred import DATA_DIR, load_data, validate_submission
 DEVELOPMENT = (42, 2026)
 CHECK = (711, 3109, 3587)
 SEEDS = DEVELOPMENT + CHECK
+MODELS = (*WEIGHTS, "adaptive", "market", "context", "weighted")
 
 
 def parallel_map(func, tasks, jobs):
@@ -40,8 +41,10 @@ def fit_seed(task):
         x = test.drop(columns="Id")
         y = np.log(train.SalePrice.to_numpy())
         lookup = read_lookup(cache) if cache is not None else None
-        if mode == "market":
-            prediction = market_predictions(train[x.columns], y, x, seed, lookup)
+        if mode in ("market", "context", "weighted"):
+            prediction = market_predictions(
+                train[x.columns], y, x, seed, lookup, variants=() if mode == "market" else (mode,)
+            )
         else:
             prediction = predict_log(train[x.columns], y, x, seed, lookup)
     print(f"Finished seed {seed}", flush=True)
@@ -51,9 +54,23 @@ def fit_seed(task):
 def train_predict(data_dir, cache, seeds=SEEDS, jobs=1, adaptive=False, market=False):
     if market and adaptive:
         raise ValueError("Choose one of adaptive or market")
-    mode = "market" if market else "adaptive" if adaptive else "ensemble"
-    if (adaptive or market) and cache is None:
-        raise ValueError("Adaptive and market models require coordinates")
+    name = "spatial" if cache is not None else "hedonic"
+    if adaptive:
+        name = "adaptive"
+    elif market:
+        name = "market"
+    return generate_submission(name, data_dir, cache, seeds, jobs)
+
+
+def generate_submission(model, data_dir=DATA_DIR, cache=CACHE, seeds=SEEDS, jobs=1):
+    """Fit a named model and return a validated submission in test order."""
+    if model not in MODELS:
+        raise ValueError(f"Unknown model {model}")
+    if model == "hedonic":
+        cache = None
+    elif cache is None:
+        raise ValueError(f"The {model} model requires coordinates")
+    mode = "ensemble" if model in WEIGHTS else model
     if not seeds or len(set(seeds)) != len(seeds) or min(seeds) < 0:
         raise ValueError("Expected unique non-negative seeds")
     if cache is not None:
@@ -69,19 +86,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--locations", type=Path, default=CACHE)
-    parser.add_argument("--model", choices=(*WEIGHTS, "adaptive", "market"), default="market")
+    parser.add_argument("--model", choices=MODELS, default="weighted")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    cache = args.locations if args.model != "hedonic" else None
-    submission = train_predict(
-        args.data_dir,
-        cache,
-        args.seeds,
-        args.jobs,
-        adaptive=args.model == "adaptive",
-        market=args.model == "market",
+    submission = generate_submission(
+        args.model, args.data_dir, args.locations, args.seeds, args.jobs
     )
     path = args.output or Path("outputs") / args.model / "submission.csv"
     path.parent.mkdir(exist_ok=True, parents=True)
