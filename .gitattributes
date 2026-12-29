@@ -1,3 +1,4 @@
 submission.csv text eol=lf
 submissions/*.csv text eol=lf
 reports/oof_v2.csv text eol=lf
+reports/market_oof.csv text eol=lf

@@ -25,13 +25,14 @@ def read(name):
 
 
 def main():
-    reports = [read(f"kaggle{k}.json") for k in ("_v1", "_hedonic", "_spatial", "")]
+    reports = [read(f"kaggle{k}.json") for k in ("_v1", "_hedonic", "_spatial", "_adaptive", "")]
     score = np.array([float(r["submission"]["public_score"]) for r in reports])
     rank = [r["leaderboard"]["official_rank"] for r in reports]
-    oof = pd.read_csv(ROOT / "oof_v2.csv")
-    check = read("validation_v2.json")["protocols"]["final_check"]
+    data = pd.read_csv(ROOT / "market_oof.csv", dtype={"run": str})
+    check = read("market_validation.json")["protocols"]["fresh"]
+    oof = data[data.run.isin(check["runs"])].groupby("Id")[["log_target", "market"]].mean()
     truth = np.exp(oof.log_target.to_numpy()) / 1000
-    est = np.exp(oof[["adaptive_" + s for s in check["runs"]]].mean(axis=1).to_numpy()) / 1000
+    est = np.exp(oof.market.to_numpy()) / 1000
     absolute = np.abs(est / truth - 1)
     plt.rcParams.update(
         {
@@ -56,27 +57,27 @@ def main():
         (
             0.564,
             "Predicted vs. actual price",
-            f"{len(oof):,} held-out homes  /  three 5-fold runs  /  log scales",
+            f"{len(oof):,} held-out homes  /  Market, 3 × 5 folds  /  log scales",
         ),
     ]:
         fig.text(pos, 0.904, title, size=19, weight="bold")
         fig.text(pos, 0.852, sub, size=11.5, color=SUB)
     ax = fig.add_axes([0.090, 0.214, 0.373, 0.548])
-    ax.set_ylim(0.1088, 0.12215)
-    ax.set_xlim(-0.28, 3.28)
+    ax.set_ylim(0.1080, 0.12215)
+    ax.set_xlim(-0.28, 4.28)
     ax.set_axisbelow(True)
     ax.grid(axis="y", color=GRAY, lw=0.85)
     ax.set_yticks([0.110, 0.113, 0.116, 0.119, 0.122])
     ax.tick_params(length=0, pad=8, labelsize=10.5)
-    ax.set_xticks(range(4), ["v1", "Hedonic", "Spatial", "Adaptive"])
-    ax.plot(range(4), score, color=BLUE, lw=2.5, zorder=2, solid_capstyle="round")
+    ax.set_xticks(range(len(score)), ["v1", "Hedonic", "Spatial", "Adaptive", "Market"])
+    ax.plot(range(len(score)), score, color=BLUE, lw=2.5, zorder=2, solid_capstyle="round")
     for i, (value, r) in enumerate(zip(score, rank)):
-        color = TEAL if i == 3 else INK
+        color = TEAL if i == len(score) - 1 else INK
         ax.scatter(
             i,
             value,
-            s=148 if i == 3 else 90,
-            color=TEAL if i == 3 else BLUE,
+            s=148 if i == len(score) - 1 else 90,
+            color=TEAL if i == len(score) - 1 else BLUE,
             edgecolors="white",
             lw=2,
             zorder=4,
@@ -84,7 +85,7 @@ def main():
         ax.annotate(
             f"{value:.5f}",
             (i, value),
-            xytext=(22 if i == 1 else 0, 14),
+            xytext=(24 if i == 1 else 0, 14),
             textcoords="offset points",
             ha="center",
             color=color,
@@ -99,7 +100,7 @@ def main():
             textcoords="offset points",
             ha="center",
             color=color,
-            weight="bold" if i == 3 else "normal",
+            weight="bold" if i == len(score) - 1 else "normal",
             size=11,
             bbox=dict(fc="white", edgecolor="none", pad=0.3),
         )
@@ -113,7 +114,7 @@ def main():
         weight="bold",
         color=TEAL,
     )
-    fig.text(0.202, 0.054, "Ranks recorded at submission time", size=10.6, color=SUB)
+    fig.text(0.202, 0.054, "Ranks when checked after submission", size=10.6, color=SUB)
     ax = fig.add_axes([0.623, 0.238, 0.33, 0.54])
     ax.set_xscale("log")
     ax.set_yscale("log")
@@ -133,7 +134,7 @@ def main():
     ax.set_ylabel("Prediction (USD thousands)", labelpad=9)
     ax.text(
         0.032,
-        0.93,
+        0.925,
         "Dashed line = exact price",
         size=10,
         transform=ax.transAxes,

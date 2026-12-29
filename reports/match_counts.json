@@ -1,0 +1,42 @@
+{
+  "train_features_for_test": {
+    "queries": 1459,
+    "reference": 1460,
+    "attributes": 79,
+    "no_match": 1457,
+    "one_candidate": 2,
+    "multiple_candidates": 0,
+    "histogram": {
+      "0": 1457,
+      "1": 2
+    }
+  },
+  "location_candidates_for_train": {
+    "queries": 1460,
+    "reference": 2930,
+    "attributes": 10,
+    "no_match": 0,
+    "one_candidate": 1433,
+    "multiple_candidates": 27,
+    "histogram": {
+      "1": 1433,
+      "2": 20,
+      "3": 4,
+      "5": 3
+    }
+  },
+  "location_candidates_for_test": {
+    "queries": 1459,
+    "reference": 2930,
+    "attributes": 10,
+    "no_match": 0,
+    "one_candidate": 1443,
+    "multiple_candidates": 16,
+    "histogram": {
+      "1": 1443,
+      "2": 12,
+      "3": 2,
+      "5": 2
+    }
+  }
+}

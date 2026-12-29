@@ -116,7 +116,7 @@ class SpatialTests(unittest.TestCase):
 
     def test_submission_history(self):
         latest = None
-        for suffix in ("_v1", "_hedonic", "_spatial", ""):
+        for suffix in ("_v1", "_hedonic", "_spatial", "_adaptive", ""):
             report = json.loads((ROOT / f"reports/kaggle{suffix}.json").read_text())
             s, board = report["submission"], report["leaderboard"]
             path = ROOT / s["repository_path"]

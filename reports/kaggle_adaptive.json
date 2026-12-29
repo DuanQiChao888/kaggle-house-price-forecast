@@ -1,0 +1,49 @@
+{
+  "competition": "house-prices-advanced-regression-techniques",
+  "leaderboard_url": "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/leaderboard",
+  "checked_utc": "2026-12-29T17:56:03+00:00",
+  "metric": "Root Mean Squared Logarithmic Error",
+  "submission": {
+    "id": 60676805,
+    "submitted_utc": "2026-12-29T17:55:54.277000Z",
+    "status": "COMPLETE",
+    "type": "competition",
+    "file": "house_adaptive.csv",
+    "repository_path": "submissions/house_adaptive.csv",
+    "model": "adaptive",
+    "sha256": "fb535379c9a26494d69d7df70162a8b9eee8ec36e918e73b32cc9ed9ef7a37aa",
+    "public_score": "0.11055",
+    "private_score": null
+  },
+  "previous_best_score": "0.11135",
+  "leaderboard": {
+    "type": "live_snapshot",
+    "ranked_teams": 4101,
+    "official_rank": 99,
+    "leaderboard_submission_id": 60676805,
+    "top_percent": 2.41,
+    "displayed_zero_scores": 33,
+    "reference_scores": [
+      {
+        "rank": 97,
+        "score": "0.11032"
+      },
+      {
+        "rank": 98,
+        "score": "0.11034"
+      },
+      {
+        "rank": 99,
+        "score": "0.11055"
+      },
+      {
+        "rank": 100,
+        "score": "0.11058"
+      },
+      {
+        "rank": 101,
+        "score": "0.11058"
+      }
+    ]
+  }
+}

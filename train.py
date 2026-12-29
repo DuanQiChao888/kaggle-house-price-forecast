@@ -10,10 +10,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from threadpoolctl import threadpool_limits
+
 from ames.estimators import WEIGHTS, predict_log
 from ames.locations import CACHE, read_lookup
+from ames.market import market_predictions
 from kaggle_house_price_pred import DATA_DIR, load_data, validate_submission
-from threadpoolctl import threadpool_limits
 
 DEVELOPMENT = (42, 2026)
 CHECK = (711, 3109, 3587)
@@ -32,26 +34,32 @@ def parallel_map(func, tasks, jobs):
 
 
 def fit_seed(task):
-    data_dir, cache, seed, adaptive = task
+    data_dir, cache, seed, mode = task
     with threadpool_limits(limits=1):
         train, test = load_data(data_dir)
         x = test.drop(columns="Id")
         y = np.log(train.SalePrice.to_numpy())
         lookup = read_lookup(cache) if cache is not None else None
-        prediction = predict_log(train[x.columns], y, x, seed, lookup)
+        if mode == "market":
+            prediction = market_predictions(train[x.columns], y, x, seed, lookup)
+        else:
+            prediction = predict_log(train[x.columns], y, x, seed, lookup)
     print(f"Finished seed {seed}", flush=True)
-    return prediction["adaptive" if adaptive else "ensemble"].to_numpy()
+    return prediction[mode].to_numpy()
 
 
-def train_predict(data_dir, cache, seeds=SEEDS, jobs=1, adaptive=False):
-    if adaptive and cache is None:
-        raise ValueError("The adaptive blend requires coordinates")
+def train_predict(data_dir, cache, seeds=SEEDS, jobs=1, adaptive=False, market=False):
+    if market and adaptive:
+        raise ValueError("Choose one of adaptive or market")
+    mode = "market" if market else "adaptive" if adaptive else "ensemble"
+    if (adaptive or market) and cache is None:
+        raise ValueError("Adaptive and market models require coordinates")
     if not seeds or len(set(seeds)) != len(seeds) or min(seeds) < 0:
         raise ValueError("Expected unique non-negative seeds")
     if cache is not None:
         read_lookup(cache)
     _, test = load_data(data_dir)
-    preds = parallel_map(fit_seed, [(data_dir, cache, s, adaptive) for s in seeds], jobs)
+    preds = parallel_map(fit_seed, [(data_dir, cache, s, mode) for s in seeds], jobs)
     submission = pd.DataFrame({"Id": test.Id, "SalePrice": np.exp(np.mean(preds, axis=0)).round(2)})
     validate_submission(submission, test)
     return submission
@@ -61,14 +69,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--locations", type=Path, default=CACHE)
-    parser.add_argument("--model", choices=(*WEIGHTS, "adaptive"), default="adaptive")
+    parser.add_argument("--model", choices=(*WEIGHTS, "adaptive", "market"), default="market")
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     cache = args.locations if args.model != "hedonic" else None
     submission = train_predict(
-        args.data_dir, cache, args.seeds, args.jobs, adaptive=args.model == "adaptive"
+        args.data_dir,
+        cache,
+        args.seeds,
+        args.jobs,
+        adaptive=args.model == "adaptive",
+        market=args.model == "market",
     )
     path = args.output or Path("outputs") / args.model / "submission.csv"
     path.parent.mkdir(exist_ok=True, parents=True)
