@@ -1,81 +1,80 @@
-# House Prices · 房价预测
+# House Prices · Ames 房价预测
 
-基于 Ames 的房屋面积、建造年份、装修质量和街区等特征，预测 [Kaggle House Prices](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) 测试集的成交价。默认流程只用 CPU，仓库已附训练数据和测试数据。
+**Kaggle 公开榜 0.11055，排名第 99 / 4,101，前 2.41%。** 用房屋面积、品质、维护状况和地理位置预测成交价。模型只需 CPU，价格标签全部来自比赛训练集。
 
-**Kaggle 得分 0.11991，位列前 14.71%。** 北京时间 2026 年 12 月 30 日 00:29，提交后在[公开榜单](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/leaderboard)的 4,100 支队伍中排名第 **603**。榜单会随新提交而变化。
+[下载最佳提交](submission.csv) · [Kaggle 评分记录](reports/kaggle.json) · [查看公开榜](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/leaderboard) · [逐行验证结果](reports/oof_v2.csv)
 
-| 评估方式 | 上一版或基线 | 本次结果 |
-| --- | ---: | ---: |
-| Kaggle 公开榜，log RMSE 越低越好 | 1.14654 | **0.11991** |
-| 本地重复五折验证，log RMSE 越低越好 | 0.147814（Ridge） | **0.117528** |
+![四次 Kaggle 实测成绩与 1460 套房屋的折外预测](reports/results.png)
 
-[提交文件](submission.csv) 包含 1,459 套房屋的预测价格，按测试集的 `Id` 排列。[评分记录](reports/kaggle.json) 包含提交编号 `60674013`、榜单快照和文件校验值。
+左图记录每次提交后的公开榜快照，右图比较真实成交价与折外预测价。最后三组随机五折验证中，**1,186 / 1,460** 套房屋的预测价与成交价相差不超过 10%，绝对百分比误差中位数为 **4.58%**。这些百分比来自本地验证，Kaggle 按[预测价与成交价的自然对数之差计算 RMSE](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/overview/evaluation)，越低越好。
 
-![房价折外预测与各模型的对数误差](reports/validation.png)
+## Kaggle 实测
 
-左图每个点代表一套房屋，虚线表示预测价等于真实成交价。图表可用 `python plot_results.py` 从报告重绘，绘图需要额外安装 Matplotlib。
+| 版本 | 主要改动 | 公开榜 log RMSE | 提交后排名 | 评分记录 |
+| --- | --- | ---: | ---: | --- |
+| [v1](submissions/house_v1.csv) | XGBoost、ElasticNet、SVR | 0.11991 | 603 / 4,100 | [60674013](reports/kaggle_v1.json) |
+| [Hedonic](submissions/house_hedonic.csv) | 基于房屋属性的稳健回归，不用外部坐标 | 0.11323 | 158 / 4,101 | [60676318](reports/kaggle_hedonic.json) |
+| [Spatial](submissions/house_spatial.csv) | 加入经纬度和不同距离尺度的邻近效应 | 0.11135 | 119 / 4,101 | [60676529](reports/kaggle_spatial.json) |
+| [**Adaptive**](submission.csv) | 按质量、维护状况及用地类别调整模型权重 | **0.11055** | **99 / 4,101** | [60676805](reports/kaggle.json) |
 
-## 复现
+相对 v1，最佳版本将公开榜误差降低 **7.81%**。最佳排名记录于北京时间 **2026 年 12 月 30 日 01:56**。榜单会变化，各版本的 JSON 文件包含查询时间、提交编号、附近名次的分数和 CSV 校验值。更早的注意力网络、基线实验及原图见 [v1 实验记录](BASELINE.md)。
 
-在仓库根目录使用 Python 3.10。下面的命令会在独立环境中安装依赖并完成训练、验证和预测。
+## 复现最佳提交
+
+使用 Python 3.10，在仓库根目录运行。代码不会自动向 Kaggle 提交。
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python kaggle_house_price_pred.py
+python -m ames.locations
+python train.py --jobs 3
 python -m unittest -v
 ```
 
-Windows PowerShell 用户可将激活命令换成 `.\.venv\Scripts\Activate.ps1`。默认使用 3 个计算线程，可通过 `--threads` 指定。自备数据时，用 `--data-dir` 指向同时包含 `train.csv` 和 `test.csv` 的目录。
+Windows PowerShell 可用 `\.venv\Scripts\Activate.ps1` 激活环境。默认单进程，`--jobs` 指定并行进程数。仓库已含原始特征，另备 Kaggle 的 `train.csv` 和 `test.csv` 时可用 `--data-dir` 指定目录。
 
-| 默认输出 | 用途 | 本次实测 |
-| --- | --- | --- |
-| `outputs/submission.csv` | 两列 `Id,SalePrice`，导出前校验顺序、有限正值及非常量预测 | [下载 CSV](submission.csv) |
-| `outputs/metrics.json` | 每折和每个种子的误差、模型权重、依赖版本 | [指标](reports/metrics.json) |
-| `outputs/oof_log.csv` | 每套房屋的折号、真实对数价格和各模型的折外预测 | [逐行记录](reports/oof_log.csv) |
+默认输出 `outputs/adaptive/submission.csv`，共 1,459 行，按测试集的 `Id` 排序。训练脚本会打印 SHA-256。在 Linux CPU、Python 3.10.12 下重新训练，得到的文件和已提交版本逐字节一致。
 
-## 同一批房屋上的对照实验
-
-默认融合模型的折外误差比 Ridge 低 20.49%。全部 1,460 条训练记录均参与评估。每次用一个固定种子打乱数据，分为 5 折。每套房屋的折外预测（OOF）来自没有用过该样本训练的模型。表中最后一列先对每套房屋的两次折外对数预测取平均，再与真实对数价格计算均方根误差，数值越低越好。
-
-| 模型 | 种子 42 | 种子 2026 | 两次折外预测融合 |
-| --- | ---: | ---: | ---: |
-| 训练折房价的几何均值 | 0.399576 | 0.399763 | 0.399650 |
-| Ridge，原始特征 | 0.151828 | 0.146152 | 0.147814 |
-| ElasticNet | 0.125362 | 0.126232 | 0.124817 |
-| RBF-SVR | 0.127779 | 0.128567 | 0.127340 |
-| XGBoost | 0.124772 | 0.115770 | 0.118146 |
-| 融合，不截断连续特征 | 0.123624 | 0.115176 | 0.117976 |
-| **默认融合** | **0.122603** | **0.115201** | **0.117528** |
-
-融合权重和特征处理参考了这两个种子的验证结果。默认融合较 XGBoost 单模型的提升只有 0.000618。连续特征截断主要改善了种子 42 下的结果，在种子 2026 下误差略有上升。固定方案后，另用种子 1234 重新划分相同的训练数据，融合为 **0.115881**，Ridge 为 0.143620，XGBoost 为 0.117475。这个额外种子只用于检查划分变化的影响，未混入提交文件。
-
-- [关闭截断的消融结果](reports/no_clip.json) 可通过 `python kaggle_house_price_pred.py --no-clip --output-dir outputs/no_clip` 复现。
-- [额外划分的结果](reports/seed_1234.json) 可通过 `python kaggle_house_price_pred.py --seed 1234 --output-dir outputs/check` 复现。
-
-## 训练流程
-
-1. 移除 `Id`，对成交价取自然对数。逐套房屋计算房龄、距上次翻修年数、总面积、已装修面积、卫浴数及质量等级。保留原有质量类别，面积等长尾变量使用 `log1p`。
-2. 只在各折的训练部分估计中位数、标准化统计量、稀有类别和独热编码词表。验证集和测试集仅做转换，未见类别可直接通过。训练过程保留极端房价样本。
-3. 对 ElasticNet 和 SVR，将取值超过 20 种的数值特征限制在训练折的 0.5% 至 99.5% 分位区间。XGBoost 保留完整范围。
-4. 对数空间中按 75% XGBoost、12.5% ElasticNet 和 12.5% SVR 加权。测试集对两个种子共 10 组模型的融合结果取平均，再取指数并保留两位小数。
-
-## 旧版注意力网络
-
-[旧提交文件](legacy/submission.csv) 的 1,459 个预测值全部为 56,852.29。[原模型](legacy/attention.py) 对所有列共享同一个标量投影，也没有编码列的身份，因此交换房屋特征列不会改变注意力聚合结果。[旧训练脚本](legacy/kaggle_house_price_pred.py) 留作历史参考，原脚本会合并训练集和测试集做预处理。
-
-[对照脚本](legacy/benchmark.py) 保留旧网络、原价 MSE、Adam 学习率 5 和批大小 128，将预处理改为仅在训练折拟合。按种子 42 的相同 5 折，CPU 每折短跑 20 轮后测得 [log RMSE 0.384970](reports/attention.json)，新流程同一种子为 0.122603。原脚本设定为 1,000 轮，短跑结果仅供诊断。旧网络的[逐行预测](reports/attention_oof.csv) 使用原价单位。
-
-安装 CPU 版 PyTorch 后，可选运行这一对照实验。默认训练无需 PyTorch、D2L 或显卡。
-
-```bash
-OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -m legacy.benchmark --output outputs/legacy
+```text
+fb535379c9a26494d69d7df70162a8b9eee8ec36e918e73b32cc9ed9ef7a37aa
 ```
 
-<details>
-<summary>原仓库保留的 Kaggle 历史截图</summary>
+**不使用外部数据时**，安装依赖后可直接运行 `python train.py --model hedonic --jobs 3`，省略坐标下载，输出到 `outputs/hedonic/submission.csv`。固定权重空间模型用 `python train.py --model spatial --jobs 3`，需要同一份坐标缓存。v1 保留独立入口 `python kaggle_house_price_pred.py`。
 
-![旧版提交记录](https://github.com/user-attachments/assets/d2768a91-48b5-437d-8c29-b309d39de8d2)
+## 为什么要分开估价
 
-</details>
+- **超大面积的 Partial 类交易。** 训练集中有两条记录同时满足 `GrLivArea > 4000` 和 `SaleCondition == "Partial"`。它们占 v1 开发集折外平方误差的约 12.1%。参考 [Ames 数据论文](https://jse.amstat.org/v19n3/decock.pdf) 对大面积异常交易的说明，模型单独估计这类记录的对数均价。每折仅用训练部分的同类记录，找不到时依次回退到所有 `Partial` 记录、全部训练交易。两条记录始终计入验证。样本很少，这组估值的不确定性较大。
+- **相近的房子。** [核回归](ames/kernels.py) 先根据面积、房龄、质量等给出基础估值，再从训练样本中学习偏差。两个空间模型分别考虑较近的可比房屋和较大的街区范围，迭代降低异常残差的影响。
+- **不同的房屋状况。** [空间模型](ames/estimators.py) 的固定权重为局部核回归 35%、较大范围核回归 30%、CatBoost 20%、SVR 15%。自适应版本根据 `OverallQual`、`OverallCond`、`MSZoning` 调整权重。质量或维护评分较低时增加核回归占比，商业分区采用两种核回归的 7∶6 加权结果。
+- **生成提交。** 在全部训练记录上按 42、2026、711、3109、3587 五个种子分别拟合，平均对数预测值，再取指数并保留两位小数。模型输入不含 `Id`。每折的编码、缩放、拟合和价格统计只使用对应训练部分。
+
+### 坐标来源与边界
+
+[竞赛规则](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/rules)允许所有参赛者都能免费取得的公开外部数据。经纬度来自 [modeldata 的 Ames 数据说明](https://modeldata.tidymodels.org/reference/ames.html) 所述数据，经 [Rdatasets 固定版本](https://github.com/vincentarelbundock/Rdatasets/tree/451b9a1cf0f490c3a5980e8470fa8f5c43ebdc72/parquet/modeldata) 提供。
+
+[坐标脚本](ames/locations.py) 只请求 Parquet 元数据和白名单中的 12 列，包含 10 个房屋属性与经纬度。脚本不请求成交价列，不用原始行号或房屋编号匹配。10 个属性包括地块面积、建造与翻修年份、一楼与二楼面积、地上居住面积、地下室、车库、木平台及开放门廊面积。属性组合重复时取候选坐标的均值。当前训练集与测试集均可匹配，重复组合的坐标只能近似代表位置。
+
+下载器核对每段 HTTP Range、文件版本和 SHA-256。若源站或代理不支持分段读取则停止下载。缓存保存在 `.cache/locations.csv`，不会提交到 Git。所有价格标签都来自本仓库的训练数据，未使用外部成交价或人工填写的测试集答案。
+
+## 验证模型能否推广
+
+四个版本在同一划分上比较。每轮都为 1,460 套训练房屋各生成一次折外预测。多次随机划分的结果先按房屋平均对数预测，再计算误差。每行都基于同一批训练房屋，重复划分能检查稳定性，不能替代全新的独立数据集。
+
+| 验证方式 | v1 | Hedonic | Spatial | Adaptive |
+| --- | ---: | ---: | ---: | ---: |
+| 开发用五折，42、2026 | 0.117528 | 0.102873 | 0.101145 | **0.100668** |
+| 追加五折，711、3109、3587 | 0.118259 | 0.102403 | 0.100812 | **0.100588** |
+| 固定自适应规则后复核，6517、10339、22543 | 0.115157 | 0.102379 | 0.100559 | **0.100079** |
+| 每次留出一个完整成交年份 | 0.117979 | 0.103470 | 0.102118 | **0.102046** |
+| 同一街区不跨折 | 0.139679 | 0.115715 | 0.115518 | **0.114673** |
+| 相同坐标不跨折 | 0.114500 | 0.101024 | 0.099572 | **0.099337** |
+
+**未见过的街区最难预测。** 按街区分组时，自适应模型误差升至 0.114673。按年份留出会使用其余所有年份训练，适合检查跨年份稳定性，不能据此推断未来年份的预测效果。自适应权重对部分低质量房屋的帮助较明显，最后三组划分中，质量评分不超过 4 的 141 套房屋的误差从固定权重的 0.159209 降到 0.156581。
+
+```bash
+python evaluate.py --jobs 4
+python plot_comparison.py
+```
+
+评估脚本从头拟合 55 个折，输出 `outputs/comparison/validation_v2.json` 和 `outputs/comparison/oof_v2.csv`。仓库提供[汇总指标](reports/validation_v2.json)和[每套房屋的折号、真实对数价格及各版本预测](reports/oof_v2.csv)。绘图脚本直接读取 `reports/` 中的已发布数据。

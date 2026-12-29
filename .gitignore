@@ -19,3 +19,5 @@ legacy/rerun.csv
 .pytest_cache/
 
 !reports/validation.png
+!reports/results.png
+.ruff_cache/
