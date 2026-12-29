@@ -12,3 +12,10 @@ __pycache__/
 *.png
 *.jpg
 *.jpeg
+
+outputs/
+legacy/rerun.csv
+.venv/
+.pytest_cache/
+
+!reports/validation.png
