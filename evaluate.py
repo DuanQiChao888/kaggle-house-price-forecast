@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import xgboost
 from ames.estimators import WEIGHTS, predict_log
 from ames.features import exceptional
 from ames.locations import CACHE, locations, read_lookup
@@ -53,7 +54,7 @@ def worker(task):
         a = predict_log(x.iloc[tr], y[tr], valid, seed)
         b = predict_log(x.iloc[tr], y[tr], valid, seed, read_lookup(cache))
     print(
-        f"{name} fold {number}, n={len(va)}, spatial {log_rmse(y[va], b.ensemble):.6f}", flush=True
+        f"{name} fold {number}, n={len(va)}, adaptive {log_rmse(y[va], b.adaptive):.6f}", flush=True
     )
     return pd.DataFrame(
         {
@@ -68,7 +69,15 @@ def worker(task):
 
 
 def metrics(train, oof):
+    # Native builds of the same XGBoost version can produce different v1 trees.
+    # Keep compiler metadata but omit installation paths from public reports.
+    build = xgboost.build_info()
     report = {
+        "v1_xgboost_build": {
+            k: build[k]
+            for k in ("GCC_VERSION", "CUDA_VERSION", "USE_RMM", "USE_OPENMP")
+            if k in build
+        },
         "target": "natural log of SalePrice",
         "rows": len(train),
         "weights": WEIGHTS,

@@ -1,6 +1,6 @@
 # House Prices · 第一版融合模型
 
-本页保留第一版复现实验与提交时的榜单快照，最新模型与成绩见 [项目首页](README.md)。
+本页保留第一版复现实验与提交时的榜单快照，最新模型与成绩见 [项目首页](README.md)。下表记录服务器预装版 XGBoost 1.7.5 的结果，使用 PyPI 的同版本构建复跑会有小幅差异。
 
 基于 Ames 的房屋面积、建造年份、装修质量和街区等特征，预测 [Kaggle House Prices](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) 测试集的成交价。默认流程只用 CPU，仓库已附训练数据和测试数据。
 
