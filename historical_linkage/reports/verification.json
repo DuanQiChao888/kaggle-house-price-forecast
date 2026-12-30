@@ -1,0 +1,13 @@
+{
+  "schema_and_hash_valid": true,
+  "row_column_and_id_invariance": true,
+  "order_independent_rows": 1459,
+  "matches_supported_by_all_nonempty_query_fields": 1459,
+  "uniquely_matched_by_nonempty_fields": 1459,
+  "other_candidate_counts": {},
+  "weighted_files_verified": [
+    "submission.csv"
+  ],
+  "weighted_sha256": "1ceeef21bb46b49a5cdf132783cdc733117606b321cf6d15c59f6774685f4653",
+  "note": "Checks agreement between record linkage methods. Does not verify hidden test outcomes."
+}

@@ -1,14 +1,21 @@
 # House Prices · Ames 房价预测
 
-**Kaggle 公开榜 0.10971，排名第 84 / 4,104，前 2.05%。** 结合面积、品质、维护状况、地理位置和成交时间估价。模型只需 CPU，价格标签全部来自比赛训练集。
+本项目保留两条独立流程。**Weighted** 用训练集的成交价估计房价。**历史记录匹配** 在公开档案中找到同一笔交易，直接读取已有的价格。
 
-[下载最佳提交](submission.csv) · [Kaggle 评分记录](reports/kaggle.json) · [查看公开榜](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/leaderboard) · [逐行验证结果](reports/market_oof.csv) · [公开榜的 0.00000 是怎么来的](RECORD_LINKAGE.md)
+| 流程 | Kaggle 公开榜 | 提交后排名 | 复现与记录 |
+| --- | ---: | ---: | --- |
+| 默认房价预测 · Weighted | **0.10971** | 84 / 4,104（前 2.05%） | [模型与验证](#复现默认预测模型) · [评分](reports/kaggle.json) |
+| 独立实验 · 历史记录匹配 | **0.00000** | 34 / 4,096 | [匹配代码与复核](historical_linkage/) · [评分](historical_linkage/reports/kaggle_linkage.json) |
+
+排名取自各自提交后的榜单快照。历史匹配依赖已公开的成交价，无法用于估计尚未发生的交易。下面的图表和训练命令只涉及预测模型，默认运行只需 CPU。
+
+[下载 Weighted 预测](submission.csv) · [Kaggle 评分记录](reports/kaggle.json) · [查看公开榜](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/leaderboard) · [逐行验证结果](reports/market_oof.csv) · [公开榜的 0.00000 是怎么来的](RECORD_LINKAGE.md)
 
 ![七次 Kaggle 实测成绩与 1460 套房屋的折外预测](reports/results.png)
 
 左图记录七次提交，只有刷新个人最佳时才标注队伍排名。右图比较真实成交价与 Weighted 的折外预测价。在 2129、7867、9199 三组随机五折验证中，**1,185 / 1,460** 套房屋的预测价与成交价相差不超过 10%，绝对百分比误差中位数为 **4.52%**。这些百分比来自本地验证，Kaggle 按[预测价与成交价的自然对数之差计算 RMSE](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/overview/evaluation)，越低越好。
 
-## Kaggle 实测
+## 预测模型的 Kaggle 实测
 
 | 版本 | 主要改动 | 公开榜 log RMSE | 提交后排名 | 评分记录 |
 | --- | --- | ---: | ---: | --- |
@@ -22,7 +29,7 @@
 
 相对 v1，公开榜误差降低 **8.51%**。Weighted 的排名记录于北京时间 **2026 年 12 月 30 日 02:39**，比 Adaptive 的快照前进了 15 名。排名会变化，人数按下载的公开榜中有正排名的不同队伍计数。每个版本的 JSON 都保留了查询时间、提交编号和 CSV 校验值。更早的注意力网络、基线实验及原图见 [v1 实验记录](BASELINE.md)。
 
-## 复现最佳提交
+## 复现默认预测模型
 
 使用 Python 3.10，在仓库根目录运行。代码不会自动向 Kaggle 提交。
 
@@ -61,7 +68,7 @@ Windows PowerShell 可用 `.\.venv\Scripts\Activate.ps1` 激活环境。默认�
 
 [坐标脚本](ames/locations.py) 只请求 Parquet 元数据和白名单中的 12 列，包含 10 个房屋属性与经纬度。脚本不请求成交价列，不用原始行号或房屋编号匹配。10 个属性包括地块面积、建造与翻修年份、一楼与二楼面积、地上居住面积、地下室、车库、木平台及开放门廊面积。属性组合重复时取候选坐标的均值。当前训练集与测试集均可匹配，重复组合的坐标只能近似代表位置。
 
-下载器核对每段 HTTP Range、文件版本和 SHA-256。若源站或代理不支持分段读取则停止下载。缓存保存在 `.cache/locations.csv`，不会提交到 Git。所有价格标签都来自本仓库的训练数据，未使用外部成交价或人工填写的测试集答案。
+下载器核对每段 HTTP Range、文件版本和 SHA-256。若源站或代理不支持分段读取则停止下载。缓存保存在 `.cache/locations.csv`，不会提交到 Git。上述预测模型只使用比赛训练集的价格标签。独立的[历史匹配实验](historical_linkage/)使用外部成交价，两条流程的输入和输出分开保存。
 
 ## 验证模型能否推广
 

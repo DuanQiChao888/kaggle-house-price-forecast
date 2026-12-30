@@ -1,0 +1,69 @@
+{
+  "task": "Public-record linkage of historical Ames sales; not a forward-looking model",
+  "competition": "house-prices-advanced-regression-techniques",
+  "leaderboard_url": "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/leaderboard",
+  "observed_utc": "2026-12-30T01:28:37+00:00",
+  "description": "Public-record linkage experiment: 79-feature 1-NN on OpenIntro Ames. Reuses observed sale prices, not a predictive model. No manual labels.",
+  "submission": {
+    "id": 60692787,
+    "file": "house_historical_linkage.csv",
+    "submitted_utc": "2026-12-30T01:28:19.310000Z",
+    "status": "COMPLETE",
+    "bytes": 17398,
+    "sha256": "69e66df5b40be89fb13d7839a7bfcc50b6bbdb5c2b63b7a6dbc4d23d89386c36",
+    "public_score": "0.00000",
+    "private_score": null,
+    "kaggle_download_identical": true
+  },
+  "leaderboard": {
+    "rank": 34,
+    "teams": 4096,
+    "zero_scores_displayed": 34,
+    "teams_with_strictly_lower_displayed_score": 0,
+    "nearby": [
+      {
+        "rank": 32,
+        "score": "0.00000"
+      },
+      {
+        "rank": 33,
+        "score": "0.00000"
+      },
+      {
+        "rank": 34,
+        "score": "0.00000"
+      },
+      {
+        "rank": 35,
+        "score": "0.00029"
+      },
+      {
+        "rank": 36,
+        "score": "0.00029"
+      }
+    ],
+    "team_best_submission_id": 60692787
+  },
+  "previous_model": {
+    "id": 60678037,
+    "file": "house_weighted.csv",
+    "submitted_utc": "2026-12-29T18:39:32.430000Z",
+    "status": "COMPLETE",
+    "bytes": 21780,
+    "sha256": "1ceeef21bb46b49a5cdf132783cdc733117606b321cf6d15c59f6774685f4653",
+    "public_score": "0.10971",
+    "private_score": null,
+    "kaggle_download_identical": true
+  },
+  "pre_submission_leaderboard": {
+    "observed_utc": "2026-12-30T01:27:23+00:00",
+    "rank": 84,
+    "teams": 4096,
+    "zero_scores_displayed": 33
+  },
+  "notes": [
+    "Public score only. The competition FAQ describes a 50% public split; no private score was returned.",
+    "The Auto-generated record-linkage file uses existing external sale prices. Comparison with regression is not a model-quality measure.",
+    "Default submission and Git history preserved. Only one record-linkage submission was made."
+  ]
+}
