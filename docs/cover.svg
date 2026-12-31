@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 374" width="1200" height="374" role="img" aria-labelledby="title description">
+  <title id="title">Ames Housing</title>
+  <desc id="description">House Prices on Kaggle. Weighted model, public log RMSE 0.10971.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.65" fill="#147360" opacity=".22"/></pattern>
+    <clipPath id="clip"><rect width="1200" height="374" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <path fill="#e5f4ec" d="M0 0H1200V374H0Z"/>
+    <rect x="594" width="606" height="374" fill="url(#dots)"/>
+    <g transform="translate(56 54)">
+      <path d="M0 0 16-9 32 0 16 9Z" fill="#147360"/>
+      <path d="M0 6 16 15 32 6V13L16 22 0 13Z" fill="#113a35"/>
+      <path d="M22-6 32-12 42-6 32 0Z" fill="#f7ac48"/>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" fill="#113a35" font-weight="700">
+      <text x="115" y="67" font-size="20" letter-spacing="2.6" fill="#147360">KAGGLE &#160;/&#160; REGRESSION</text>
+      <text x="50" y="175" letter-spacing="-3.5" font-size="76">Ames Housing</text>
+      <path d="M56 212H525M302 244V321" stroke="#147360" stroke-width="1.5" opacity=".3"/>
+      <text x="54" y="277" font-size="43" letter-spacing="-1.3">0.10971</text>
+      <text x="342" y="277" font-size="43" letter-spacing="-1.3">1,460</text>
+      <g fill="#147360" font-size="18" letter-spacing="1.8">
+        <text x="56" y="313">PUBLIC LOG RMSE</text>
+        <text x="344" y="313">TRAINING HOMES</text>
+      </g>
+    </g>
+    <g transform="translate(617 1)" stroke="#17483e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <g id="pine">
+          <ellipse cx="6" cy="1" rx="33" ry="11" fill="#26765c" opacity=".25" stroke="none"/>
+          <path d="M-5 0V-36H5V0Q0 5-5 0" fill="#bf7649"/>
+          <path d="M-32-32Q-6-12 32-32L14-68 23-66 0-130-23-66-14-68Z" fill="#409d6f"/>
+          <path d="M0-27Q19-27 30-33L12-70 21-68 0-124Z" fill="#207157" stroke="none"/>
+          <path d="M-22-66Q-7-57 7-61M-22-39L-13-55" fill="none"/>
+        </g>
+        <g id="window">
+          <rect x="-2" y="-2" width="37" height="46" fill="#fff8df" stroke-width="2.6"/>
+          <path fill="#90d4c8" stroke-width="2" d="M4 4H29V38H4Z"/>
+          <path d="M5 28 23 5H28V9L7 37H5Z" stroke="none" fill="#d7f6eb"/>
+          <path d="M16.5 4V38M4 19H29" fill="none" stroke-width="2"/>
+          <path d="M-5 44H37" stroke-width="4"/>
+        </g>
+        <g id="bush">
+          <path d="M-22 1Q-21-15-11-12C-11-32 9-32 12-16Q24-19 23-1Q0 9-22 1" fill="#74b958" stroke-width="2.5"/>
+          <path d="M-3-13 1-17M11-8 15-10" stroke="#e2ec8c"/>
+        </g>
+      </defs>
+      <circle cx="380" cy="104" r="87" stroke="none" fill="#ffd887"/>
+      <path d="M20 240 278 129 546 229 292 357Z" fill="#8cb7a6" opacity=".35" stroke="none"/>
+      <path d="M20 220V234L292 347 546 227V213L280 117Z" fill="#659974"/>
+      <path d="M20 220 279 108 546 213 292 333Z" fill="#b5d68c"/>
+      <path d="M292 334V345"/>
+      <path fill="#eef0d9" stroke="none" d="M46 229 307 119 326 127 65 237ZM280 326 535 208 543 213 292 330ZM100 252 179 217 217 234 141 270ZM340 224 411 192 491 235 423 267Z"/>
+      <path fill="#77aa73" stroke="none" d="M118 217 297 293 444 222 378 150Z"/>
+      <path d="M127 258 155 270M145 250 173 262M404 224 435 241" stroke="#9cb998" stroke-width="2"/>
+      <use href="#pine" transform="translate(78 197) scale(.84)"/>
+      <use href="#pine" transform="translate(468 188) scale(.91)"/>
+      <path fill="#fef2cf" d="M119 212 119 117 193 84 267 181V276Z"/>
+      <path fill="#a9c8b0" d="M267 181 409 117V212L267 276Z"/>
+      <path fill="#356452" opacity=".2" stroke="none" d="M269 181 408 118V136L269 198Z"/>
+      <g transform="matrix(1 .432 0 1 119 115)">
+        <path fill="#f5cb81" d="M0 84H148V97H0Z"/>
+        <path d="M0 17H148M0 34H148M0 51H148M0 68H148" stroke="#d3a866" stroke-width="1.4" opacity=".65"/>
+        <use href="#window" x="14" y="24"/>
+        <use href="#window" x="101" y="24"/>
+        <path d="M55 96V24H92V96Z" fill="#d66c42"/>
+        <rect x="63" y="33" width="21" height="22" fill="#ffda81" stroke-width="2.5"/>
+        <path d="M73 34V54M64 44H83" stroke-width="2"/>
+        <circle cx="84" cy="70" r="2.7" fill="#ffdc7e" stroke-width="1.8"/>
+        <circle cx="74" cy="-21" r="11" fill="#7fc9bc"/>
+        <path d="M74-31V-11M65-21H83" stroke-width="2"/>
+      </g>
+      <g transform="matrix(1 -.45 0 1 267 181)">
+        <use href="#window" x="16" y="26"/>
+        <path fill="#f7e7c3" d="M65 95V27H130V95Z"/>
+        <path d="M71 43H124M71 54H124M71 65H124M71 76H124M71 87H124" stroke-width="2.2" stroke="#7a947b"/>
+      </g>
+      <path d="M106 120 193 76 350 12 436 121 278 191 193 89 106 132Z" fill="#196652"/>
+      <path d="M193 76 278 181 436 111 350 12Z" fill="#277b68"/>
+      <path d="M212 91 359 30M225 110 375 48M243 131 391 68M259 151 407 89M211 70 296 172M244 56 328 157M277 43 361 143M312 29 395 128" fill="none" stroke="#61a592" stroke-width="2"/>
+      <path d="M106 120 193 76 278 181 278 192 193 89 106 132Z" fill="#ffbd62"/>
+      <path d="M277 181 436 111V121L278 192" fill="#135b4c"/>
+      <path d="M315 61V28L335 20 354 28V66L337 74Z" fill="#cf744d"/>
+      <path d="M336 35 354 28V66L336 74Z" fill="#a65641"/>
+      <path d="M312 26 334 17 358 26 336 36Z" fill="#ffb775"/>
+      <path d="M161 235 176 229 213 245 198 251Z" fill="#fff4d8"/>
+      <path d="M161 235V242L198 258 213 251V245L198 251Z" fill="#e9bb80"/>
+      <use href="#bush" x="135" y="222"/><use href="#bush" x="229" y="263"/>
+      <use href="#bush" x="265" y="277"/><use href="#pine" transform="translate(353 281) scale(.72)"/>
+      <path d="M98 55Q110 51 116 62Q118 48 131 47M442 53Q451 49 457 58Q462 46 471 49" fill="none"/>
+    </g>
+  </g>
+</svg>
