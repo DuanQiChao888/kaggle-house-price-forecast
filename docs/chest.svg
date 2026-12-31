@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 22" width="78" height="66" shape-rendering="crispEdges">
+  <title>Storage chest</title>
+  <path fill="#291d23" d="M0 5h2V4h2V3h2V2h19v16h-2v1h-2v1h-2v1H0z"/>
+  <path fill="#ffcb66" d="M3 5h2V4h2V3h15v1h-2v1h-2v1H3z"/>
+  <path fill="#a7531d" d="M19 6h2V5h2V4h1v4h-2v1h-2v1h-1zM19 12h2v-1h2v-1h1v7h-2v1h-2v1h-1z"/>
+  <path fill="#673217" d="M23 5h1v3h-1zM19 13h1v6h-1zM21 14h3v1h-3zM23 10h1v7h-1z"/>
+  <path fill="#ba5616" d="M1 6h17v4H1zM1 12h17v8H1z"/>
+  <path fill="#ee951a" d="M2 6h15v3H2zM2 12h15v6H2z"/>
+  <path fill="#ffcb52" d="M1 6h16v1H1zM2 12h15v1H2zM2 13h1v5H2z"/>
+  <path fill="#ce7016" d="M3 15h4v1H3zM12 15h5v1h-5zM13 8h3v1h-3z"/>
+  <path fill="#35212a" d="M7 8h5v7H7z"/>
+  <path fill="#8a929f" d="M8 9h3v5H8z"/>
+  <path fill="#e9f3fc" d="M8 9h3v1H9v3H8z"/>
+  <path fill="#51566a" d="M9 11h1v2H9z"/>
+  <path fill="#483138" d="M1 18h2v2H1zM16 18h2v2h-2z"/>
+</svg>
